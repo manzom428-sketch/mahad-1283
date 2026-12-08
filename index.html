@@ -320,6 +320,18 @@
                 codeUrl: 'https://github.com/manzom428-sketch/mahad-1283/tree/main/petscore',
                 colorGrad: 'from-amber-500 to-rose-500',
                 icon: 'fa-paw'
+            },
+            {
+                id: 'btc-tracker',
+                title: 'Bitcoin Price Tracker',
+                category: 'app',
+                status: 'Live',
+                description: 'Live Bitcoin price in USD with auto-refresh, change since open, and session high/low.',
+                tags: ['HTML', 'Tailwind', 'JavaScript', 'REST API'],
+                demoUrl: 'https://manzom428-sketch.github.io/mahad-1283/btc/',
+                codeUrl: 'https://github.com/manzom428-sketch/mahad-1283/tree/main/btc',
+                colorGrad: 'from-amber-500 to-orange-500',
+                icon: 'fa-bitcoin-sign'
             }
         ];
 
@@ -360,19 +372,15 @@
         });
 
         // Load Data from LocalStorage or Defaults
-        // Note: a saved EMPTY list is ignored so the default projects always appear
+        // Saved projects are kept, and any default project the visitor doesn't have yet is added
         function loadProjects() {
-            const stored = localStorage.getItem('my_dev_projects');
-            if (stored) {
-                try {
-                    const parsed = JSON.parse(stored);
-                    projects = (Array.isArray(parsed) && parsed.length > 0) ? parsed : [...DEFAULT_PROJECTS];
-                } catch(e) {
-                    projects = [...DEFAULT_PROJECTS];
-                }
-            } else {
-                projects = [...DEFAULT_PROJECTS];
-            }
+            let saved = [];
+            try {
+                const parsed = JSON.parse(localStorage.getItem('my_dev_projects'));
+                if (Array.isArray(parsed)) saved = parsed;
+            } catch (e) {}
+            const savedIds = new Set(saved.map(p => p.id));
+            projects = [...DEFAULT_PROJECTS.filter(p => !savedIds.has(p.id)), ...saved];
             renderProjects();
         }
 

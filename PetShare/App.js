@@ -12,6 +12,12 @@ const messageDiv = document.getElementById("message");
 const userEmailSpan = document.getElementById("user-email");
 const signoutBtn = document.getElementById("signout-btn");
 
+// AI Pet Helper Elements
+const petForm = document.getElementById("pet-form");
+const petText = document.getElementById("pet-text");
+const petBtn = document.getElementById("pet-btn");
+const petResult = document.getElementById("pet-result");
+
 let isSignUpMode = false;
 
 // Client-side Password Validation
@@ -121,4 +127,60 @@ supabaseClient.auth.onAuthStateChange((event, session) => {
 // Initial Session Check
 supabaseClient.auth.getSession().then(({ data: { session } }) => {
   updateUI(session);
+});
+
+// AI Pet Helper
+// The page sends ONLY the user's text. The helper (Supabase Edge Function "pet-helper")
+// decides the model, token limit and rules. supabase-js sends the user's login token for us.
+petForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const text = petText.value.trim();
+  if (!text) return;
+
+  petBtn.disabled = true;
+  petBtn.textContent = "Thinking...";
+  petResult.className = "ai-result";
+  petResult.textContent = "";
+
+  const { data, error } = await supabaseClient.functions.invoke("pet-helper", {
+    body: { text: text },
+  });
+
+  petBtn.disabled = false;
+  petBtn.textContent = "Get ideas";
+
+  if (error && error.context && error.context.status === 429) {
+    petResult.className = "ai-result error-message";
+    petResult.textContent = "You reached the hourly limit. Please try again later.";
+    return;
+  }
+
+  if (error || !data || !data.answer) {
+    petResult.className = "ai-result error-message";
+    petResult.textContent = "The helper could not answer right now. Please try again.";
+    return;
+  }
+
+  // Find each part in the fixed format the helper's rules require
+  const nameMatch = data.answer.match(/^Name:\s*(.+)$/im);
+  const captionMatch = data.answer.match(/^Caption:\s*(.+)$/im);
+  const tipMatch = data.answer.match(/^Tip:\s*(.+)$/im);
+
+  if (!nameMatch || !captionMatch) {
+    petResult.className = "ai-result error-message";
+    petResult.textContent = "The helper answered in an unexpected format. Please try again.";
+    return;
+  }
+
+  if (nameMatch[1].trim().toLowerCase() === "none") {
+    petResult.className = "ai-result error-message";
+    petResult.textContent = tipMatch ? tipMatch[1].trim() : "Describe your pet and try again.";
+    return;
+  }
+
+  petResult.className = "ai-result success-message";
+  petResult.textContent =
+    "Name: " + nameMatch[1].trim() + "\n" +
+    "Caption: " + captionMatch[1].trim() +
+    (tipMatch ? "\nTip: " + tipMatch[1].trim() : "");
 });

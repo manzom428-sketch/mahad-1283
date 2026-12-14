@@ -79,6 +79,28 @@
     .dashboard {
       text-align: center;
     }
+    .ai-box {
+      margin-top: 20px;
+      text-align: left;
+    }
+    .ai-box h2 {
+      font-size: 18px;
+    }
+    textarea {
+      width: 100%;
+      padding: 10px;
+      box-sizing: border-box;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      font-size: 14px;
+      font-family: inherit;
+      resize: vertical;
+    }
+    .ai-result {
+      white-space: pre-line;
+      text-align: left;
+      margin: 10px 0;
+    }
   </style>
   <!-- Supabase JS Client -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -108,6 +130,15 @@
   <div id="app-section" class="auth-container hidden dashboard">
     <h1>Welcome to PetScore!</h1>
     <p>You are logged in as <strong id="user-email"></strong></p>
+        <form id="pet-form" class="ai-box">
+      <h2>Pet Name and Caption Helper</h2>
+      <div class="form-group">
+        <label for="pet-text">Describe your pet</label>
+        <textarea id="pet-text" rows="3" maxlength="500" required placeholder="A fluffy orange cat who loves sleeping in boxes"></textarea>
+      </div>
+      <button type="submit" id="pet-btn">Get ideas</button>
+    </form>
+    <div id="pet-result" class="ai-result"></div>
     <button id="signout-btn">Sign Out</button>
   </div>
 
